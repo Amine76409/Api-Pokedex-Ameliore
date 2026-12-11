@@ -1,0 +1,53 @@
+{{template "entete" "Comparer"}}
+
+<h1>Comparer deux Pokémon</h1>
+
+<form class="formulaire-comparer" action="/comparer" method="get">
+    <input type="text" name="a" value="{{.A}}" list="noms" placeholder="Premier Pokémon (nom ou numéro)" autocomplete="off" required>
+    <span class="vs">VS</span>
+    <input type="text" name="b" value="{{.B}}" list="noms" placeholder="Deuxième Pokémon" autocomplete="off" required>
+    <button type="submit">Comparer</button>
+    <datalist id="noms">{{range .Noms}}<option value="{{.}}">{{end}}</datalist>
+</form>
+
+{{if .Message}}<p class="alerte">{{.Message}}</p>{{end}}
+
+{{with .Comparaison}}
+<section class="duel">
+    <a class="duelliste {{if gt .VictA .VictB}}gagnant{{end}}" href="/pokemon/{{.A.ID}}">
+        <img src="{{.A.Sprites.Regular}}" alt="{{.A.Name.Fr}}">
+        <strong>{{.A.Name.Fr}}</strong>
+        {{template "badges" .A.Types}}
+        <small>{{.A.Classe}} · {{.A.Stade}}</small>
+    </a>
+    <div class="score">{{.VictA}} – {{.VictB}}<small>stats gagnées</small></div>
+    <a class="duelliste {{if gt .VictB .VictA}}gagnant{{end}}" href="/pokemon/{{.B.ID}}">
+        <img src="{{.B.Sprites.Regular}}" alt="{{.B.Name.Fr}}">
+        <strong>{{.B.Name.Fr}}</strong>
+        {{template "badges" .B.Types}}
+        <small>{{.B.Classe}} · {{.B.Stade}}</small>
+    </a>
+</section>
+
+<p class="verdict">{{.Verdict}}</p>
+
+<section class="bloc">
+    {{range .Lignes}}
+    {{/* le total va jusqu'à environ 780, les autres stats jusqu'à 255 */}}
+    {{$max := 255}}{{if eq .Nom "Total"}}{{$max = 780}}{{end}}
+    <div class="ligne-comp">
+        <div class="cote gauche {{if .GagneA}}gagne{{end}}">
+            <span>{{.A}}</span>
+            <div class="barre-stat"><span class="remplie niveau-{{niveau (ramener .A $max)}}" style="width: {{barre (ramener .A $max)}}%"></span></div>
+        </div>
+        <strong class="nom-stat">{{.Nom}}</strong>
+        <div class="cote droite {{if .GagneB}}gagne{{end}}">
+            <span>{{.B}}</span>
+            <div class="barre-stat"><span class="remplie niveau-{{niveau (ramener .B $max)}}" style="width: {{barre (ramener .B $max)}}%"></span></div>
+        </div>
+    </div>
+    {{end}}
+</section>
+{{end}}
+
+{{template "pied"}}

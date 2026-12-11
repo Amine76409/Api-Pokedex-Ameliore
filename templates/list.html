@@ -1,26 +1,112 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Pokédex</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-    <h1>Pokédex</h1>
+{{template "entete" "Recherche"}}
 
-    <ul class="liste">
-        {{range .}}
-        <li>
-            <a href="/pokemon/{{.ID}}">
-                <img src="{{.Sprites.Regular}}" alt="{{.Name.Fr}}">
-                <span>#{{.ID}} {{.Name.Fr}}</span>
-            </a>
-        </li>
-        {{else}}
-        <li>Aucun Pokémon à afficher.</li>
-        {{end}}
-    </ul>
+<h1>Pokédex</h1>
 
-    <footer>Données fournies par <a href="https://tyradex.app">Tyradex</a></footer>
-</body>
-</html>
+<form class="filtres" action="/pokemon" method="get">
+    <div class="ligne-recherche">
+        <input type="search" name="q" value="{{.Filtre.Q}}" placeholder="Nom, numéro, catégorie ou talent…" autocomplete="off" aria-label="Recherche" data-suggest>
+        <button type="submit">Chercher</button>
+    </div>
+
+    <div class="grille-filtres">
+        <label>Type
+            <select name="type">
+                <option value="">Tous</option>
+                {{range .Options.Types}}<option value="{{.}}" {{if eq . $.Filtre.Type}}selected{{end}}>{{.}}</option>{{end}}
+            </select>
+        </label>
+        <label>Génération
+            <select name="gen">
+                <option value="">Toutes</option>
+                {{range .Options.Generations}}<option value="{{.}}" {{if eq . $.Filtre.Generation}}selected{{end}}>Génération {{.}}</option>{{end}}
+            </select>
+        </label>
+        <label>Trier par
+            <select name="tri">
+                {{range .Tris}}<option value="{{.Valeur}}" {{if eq .Valeur $.Filtre.Tri}}selected{{end}}>{{.Nom}}</option>{{end}}
+            </select>
+        </label>
+        <label>Ordre
+            <select name="ordre">
+                <option value="asc" {{if ne .Filtre.Ordre "desc"}}selected{{end}}>Croissant</option>
+                <option value="desc" {{if eq .Filtre.Ordre "desc"}}selected{{end}}>Décroissant</option>
+            </select>
+        </label>
+    </div>
+
+    <details {{if .Avance}}open{{end}}>
+        <summary>Filtres avancés</summary>
+        <div class="grille-filtres">
+            <label>Deuxième type
+                <select name="type2">
+                    <option value="">Aucun</option>
+                    {{range .Options.Types}}<option value="{{.}}" {{if eq . $.Filtre.Type2}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+            </label>
+            <label>Classe
+                <select name="classe">
+                    <option value="">Toutes</option>
+                    {{range .Classes}}<option value="{{.}}" {{if eq . $.Filtre.Classe}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+            </label>
+            <label>Stade d'évolution
+                <select name="stade">
+                    <option value="">Tous</option>
+                    {{range .Stades}}<option value="{{.}}" {{if eq . $.Filtre.Stade}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+            </label>
+            <label>Talent
+                <select name="talent">
+                    <option value="">Tous</option>
+                    {{range .Options.Talents}}<option value="{{.}}" {{if eq . $.Filtre.Talent}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+            </label>
+            <label>Groupe d'œuf
+                <select name="oeuf">
+                    <option value="">Tous</option>
+                    {{range .Options.Oeufs}}<option value="{{.}}" {{if eq . $.Filtre.Oeuf}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+            </label>
+        </div>
+        <p class="sous-titre">Stats minimum</p>
+        <div class="grille-filtres stats-min">
+            <label>PV <input type="number" name="pv" min="0" max="255" value="{{if .Filtre.PVMin}}{{.Filtre.PVMin}}{{end}}"></label>
+            <label>Attaque <input type="number" name="atk" min="0" max="255" value="{{if .Filtre.AtkMin}}{{.Filtre.AtkMin}}{{end}}"></label>
+            <label>Défense <input type="number" name="def" min="0" max="255" value="{{if .Filtre.DefMin}}{{.Filtre.DefMin}}{{end}}"></label>
+            <label>Att. Spé. <input type="number" name="spatk" min="0" max="255" value="{{if .Filtre.SpeAtkMin}}{{.Filtre.SpeAtkMin}}{{end}}"></label>
+            <label>Déf. Spé. <input type="number" name="spdef" min="0" max="255" value="{{if .Filtre.SpeDefMin}}{{.Filtre.SpeDefMin}}{{end}}"></label>
+            <label>Vitesse <input type="number" name="vit" min="0" max="255" value="{{if .Filtre.VitMin}}{{.Filtre.VitMin}}{{end}}"></label>
+            <label>Total <input type="number" name="total" min="0" max="800" value="{{if .Filtre.TotalMin}}{{.Filtre.TotalMin}}{{end}}"></label>
+        </div>
+    </details>
+
+    <p class="actions-filtres">
+        <button type="submit">Appliquer</button>
+        <a class="bouton secondaire" href="/pokemon">Réinitialiser</a>
+    </p>
+</form>
+
+<p class="compteur">
+    <strong>{{.Resultat.Total}}</strong> Pokémon trouvé{{if gt .Resultat.Total 1}}s{{end}}
+    {{if gt .Resultat.Pages 1}}· page {{.Resultat.Page}} sur {{.Resultat.Pages}}{{end}}
+</p>
+
+<ul class="liste">
+    {{range .Resultat.Cartes}}
+        {{template "carte" .}}
+    {{else}}
+        <li class="vide">Aucun Pokémon ne correspond. Essaie d'enlever un filtre.</li>
+    {{end}}
+</ul>
+
+{{if gt .Resultat.Pages 1}}
+<nav class="pagination" aria-label="Pages">
+    {{if .Precedent}}<a href="{{.Precedent}}">← Précédent</a>{{end}}
+    {{range .Liens}}
+        {{if .Actuelle}}<span class="actuelle">{{.Numero}}</span>{{else}}<a href="{{.URL}}">{{.Numero}}</a>{{end}}
+    {{end}}
+    {{if .Suivant}}<a href="{{.Suivant}}">Suivant →</a>{{end}}
+</nav>
+{{end}}
+
+{{template "pied"}}

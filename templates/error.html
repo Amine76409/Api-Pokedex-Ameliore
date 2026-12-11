@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Erreur</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-    <h1>Erreur</h1>
-    <p>{{.}}</p>
+{{template "entete" .Titre}}
 
-    <p><a href="/pokemon">Retour à la liste</a></p>
+<section class="erreur">
+    <p class="code-erreur">{{.Code}}</p>
+    <h1>{{.Titre}}</h1>
+    <p>{{.Message}}</p>
+    <p>
+        <a class="bouton" href="/pokemon">Retour à la liste</a>
+        <a class="bouton secondaire" href="/">Accueil</a>
+    </p>
+</section>
 
-    <footer>Données fournies par <a href="https://tyradex.app">Tyradex</a></footer>
-</body>
-</html>
+{{template "pied"}}

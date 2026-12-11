@@ -1,0 +1,55 @@
+{{template "entete" "Statistiques"}}
+
+<h1>Statistiques</h1>
+<p class="sous-titre">{{.Total}} Pokémon dans le Pokédex.</p>
+
+<div class="colonnes">
+    <section class="bloc">
+        <h2>Par type</h2>
+        <p class="discret">Un Pokémon à deux types compte dans chacun.</p>
+        {{range .Types}}
+        <a class="repart" href="/pokemon?type={{.Nom}}">
+            <span class="type type-{{slug .Nom}}">{{.Nom}}</span>
+            <div class="barre-stat"><span class="remplie type-fond-{{slug .Nom}}" style="width: {{.Pourcent}}%"></span></div>
+            <strong>{{.Nombre}}</strong>
+        </a>
+        {{end}}
+    </section>
+
+    <div>
+        <section class="bloc">
+            <h2>Par génération</h2>
+            {{range .Gens}}
+            <div class="repart">
+                <span>{{.Nom}}</span>
+                <div class="barre-stat"><span class="remplie niveau-bon" style="width: {{.Pourcent}}%"></span></div>
+                <strong>{{.Nombre}}</strong>
+            </div>
+            {{end}}
+        </section>
+
+        <section class="bloc">
+            <h2>Par classe</h2>
+            {{range .Classes}}
+            <a class="repart" href="/pokemon?classe={{.Nom}}">
+                <span>{{.Nom}}</span>
+                <div class="barre-stat"><span class="remplie niveau-excellent" style="width: {{.Pourcent}}%"></span></div>
+                <strong>{{.Nombre}}</strong>
+            </a>
+            {{end}}
+        </section>
+
+        <section class="bloc">
+            <h2>Par stade d'évolution</h2>
+            {{range .Stades}}
+            <a class="repart" href="/pokemon?stade={{.Nom}}">
+                <span>{{.Nom}}</span>
+                <div class="barre-stat"><span class="remplie niveau-moyen" style="width: {{.Pourcent}}%"></span></div>
+                <strong>{{.Nombre}}</strong>
+            </a>
+            {{end}}
+        </section>
+    </div>
+</div>
+
+{{template "pied"}}

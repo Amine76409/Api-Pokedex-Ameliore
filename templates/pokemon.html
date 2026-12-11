@@ -1,23 +1,150 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>{{.Name.Fr}}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-    <h1>{{.Name.Fr}}</h1>
-    <img src="{{.Sprites.Regular}}" alt="{{.Name.Fr}}">
-    <p>Numéro : {{.ID}}</p>
-    <p>Catégorie : {{.Category}}</p>
+{{template "entete" .Pokemon.Name.Fr}}
 
-    <p>Types :</p>
-    {{range .Types}}
-    <img src="{{.Image}}" alt="{{.Name}}" width="30"> {{.Name}}
+<nav class="voisins">
+    {{if .Precedent}}<a href="/pokemon/{{.Precedent.ID}}">← #{{printf "%03d" .Precedent.ID}} {{.Precedent.Name.Fr}}</a>{{else}}<span></span>{{end}}
+    <a href="/pokemon">Retour à la liste</a>
+    {{if .Suivant}}<a href="/pokemon/{{.Suivant.ID}}">#{{printf "%03d" .Suivant.ID}} {{.Suivant.Name.Fr}} →</a>{{else}}<span></span>{{end}}
+</nav>
+
+<section class="fiche-haut">
+    <div class="portrait">
+        <img id="image-pokemon" src="{{.Pokemon.Sprites.Regular}}" alt="{{.Pokemon.Name.Fr}}"
+             data-normal="{{.Pokemon.Sprites.Regular}}" data-shiny="{{.Pokemon.Sprites.Shiny}}">
+        {{if .Pokemon.Sprites.Shiny}}
+        <button id="bouton-shiny" type="button" class="secondaire">✨ Voir la version chromatique</button>
+        {{end}}
+    </div>
+
+    <div class="identite">
+        <p class="num">#{{printf "%03d" .Pokemon.ID}}</p>
+        <h1>{{.Pokemon.Name.Fr}}</h1>
+        <p class="autres-noms">{{.Pokemon.Name.En}}{{if .Pokemon.Name.Jp}} · {{.Pokemon.Name.Jp}}{{end}}</p>
+
+        <p class="types">
+            {{range .Pokemon.Types}}
+            <a class="type type-{{slug .Name}}" href="/pokemon?type={{.Name}}">{{.Name}}</a>
+            {{end}}
+        </p>
+
+        <ul class="etiquettes">
+            <li><span>Classe</span><a href="/pokemon?classe={{.Pokemon.Classe}}">{{.Pokemon.Classe}}</a></li>
+            <li><span>Stade</span><a href="/pokemon?stade={{.Pokemon.Stade}}">{{.Pokemon.Stade}}</a></li>
+            <li><span>Génération</span><a href="/pokemon?gen={{.Pokemon.Generation}}">{{.Pokemon.Generation}}</a></li>
+            <li><span>Catégorie</span>{{.Pokemon.Category}}</li>
+        </ul>
+
+        <div class="actions">
+            {{if .DansEquipe}}
+                <a class="bouton secondaire" href="/equipe">Déjà dans mon équipe</a>
+            {{else if .EquipePleine}}
+                <a class="bouton secondaire" href="/equipe">Équipe pleine</a>
+            {{else}}
+                <form action="/equipe/ajouter" method="post">
+                    <input type="hidden" name="pokemon" value="{{.Pokemon.ID}}">
+                    <button type="submit">+ Ajouter à mon équipe</button>
+                </form>
+            {{end}}
+            <a class="bouton secondaire" href="/comparer?a={{.Pokemon.ID}}">Comparer</a>
+        </div>
+    </div>
+</section>
+
+<div class="colonnes">
+    <section class="bloc">
+        <h2>Statistiques de base</h2>
+        {{range .Pokemon.Stats.Liste}}{{template "stat" .}}{{end}}
+        <p class="total-stats"><span>Total</span> <strong>{{.Pokemon.Total}}</strong></p>
+    </section>
+
+    <section class="bloc">
+        <h2>Informations</h2>
+        <dl class="infos">
+            <dt>Taille</dt><dd>{{if .Pokemon.Height}}{{.Pokemon.Height}}{{else}}?{{end}}</dd>
+            <dt>Poids</dt><dd>{{if .Pokemon.Weight}}{{.Pokemon.Weight}}{{else}}?{{end}}</dd>
+            <dt>Taux de capture</dt><dd>{{.Pokemon.CatchRate}}</dd>
+            <dt>XP au niveau 100</dt><dd>{{.Pokemon.Level100}}</dd>
+            <dt>Groupes d'œuf</dt>
+            <dd>{{if .Pokemon.EggGroups}}{{range $i, $o := .Pokemon.EggGroups}}{{if $i}}, {{end}}<a href="/pokemon?oeuf={{$o}}">{{$o}}</a>{{end}}{{else}}?{{end}}</dd>
+        </dl>
+
+        <h3>Talents</h3>
+        {{if .Pokemon.Talents}}
+        <ul class="talents">
+            {{range .Pokemon.Talents}}
+            <li><a href="/pokemon?talent={{.Name}}">{{.Name}}</a>{{if .TC}} <small>(caché)</small>{{end}}</li>
+            {{end}}
+        </ul>
+        {{else}}<p class="discret">Aucun talent connu.</p>{{end}}
+
+        <h3>Sexe</h3>
+        {{with .Pokemon.Sexe}}
+        <div class="sexe" title="{{printf "%.1f" .Male}} % mâle, {{printf "%.1f" .Female}} % femelle">
+            <span class="male" style="width: {{printf "%.1f" .Male}}%"></span>
+            <span class="femelle" style="width: {{printf "%.1f" .Female}}%"></span>
+        </div>
+        <p class="legende-sexe"><span>♂ {{printf "%.1f" .Male}} %</span><span>♀ {{printf "%.1f" .Female}} %</span></p>
+        {{else}}<p class="discret">Sans sexe.</p>{{end}}
+    </section>
+</div>
+
+<section class="bloc">
+    <h2>Évolutions</h2>
+    {{if .ChaineVide}}
+        <p class="discret">{{.Pokemon.Name.Fr}} n'évolue pas et ne vient d'aucune évolution.</p>
+    {{else}}
+    <div class="chaine">
+        {{range .Avant}}
+            <a class="evo" href="/pokemon/{{.ID}}">
+                {{if .Image}}<img src="{{.Image}}" alt="{{.Nom}}" loading="lazy">{{end}}
+                <strong>{{.Nom}}</strong><small>#{{printf "%03d" .ID}}</small>
+            </a>
+            <span class="fleche" aria-hidden="true">→</span>
+        {{end}}
+
+        <div class="evo actuel">
+            <img src="{{.Pokemon.Sprites.Regular}}" alt="{{.Pokemon.Name.Fr}}">
+            <strong>{{.Pokemon.Name.Fr}}</strong><small>Actuel</small>
+        </div>
+
+        {{if .Apres}}
+        <span class="fleche" aria-hidden="true">→</span>
+        <div class="suite">
+            {{range .Apres}}
+            <a class="evo" href="/pokemon/{{.ID}}">
+                {{if .Image}}<img src="{{.Image}}" alt="{{.Nom}}" loading="lazy">{{end}}
+                <strong>{{.Nom}}</strong><small>#{{printf "%03d" .ID}}</small>
+                {{if .Condition}}<em>{{.Condition}}</em>{{end}}
+            </a>
+            {{end}}
+        </div>
+        {{end}}
+    </div>
     {{end}}
 
-    <p><a href="/pokemon">Retour à la liste</a></p>
+    {{if .MegaSprites}}
+    <h3>Méga-évolutions</h3>
+    <div class="chaine">
+        {{range .MegaSprites}}
+        <div class="evo">
+            {{if .Sprites.Regular}}<img src="{{.Sprites.Regular}}" alt="Méga-évolution" loading="lazy">{{end}}
+            <strong>Méga</strong>
+            {{if .Orbe}}<em>{{.Orbe}}</em>{{end}}
+        </div>
+        {{end}}
+    </div>
+    {{end}}
+</section>
 
-    <footer>Données fournies par <a href="https://tyradex.app">Tyradex</a></footer>
-</body>
-</html>
+<section class="bloc">
+    <h2>Faiblesses et résistances</h2>
+    {{range .Pokemon.GroupesResistances}}
+    <div class="groupe-res">
+        <h3>{{.Titre}}</h3>
+        <p>{{range .Types}}<a class="type type-{{slug .}}" href="/pokemon?type={{.}}">{{.}}</a>{{end}}</p>
+    </div>
+    {{else}}
+    <p class="discret">Pas d'informations de résistance.</p>
+    {{end}}
+</section>
+
+{{template "pied"}}

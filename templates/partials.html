@@ -1,0 +1,62 @@
+{{/* Morceaux de page réutilisés partout */}}
+
+{{define "entete"}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{.}} · Pokédex</title>
+    <script>try{var t=localStorage.getItem("theme");if(t){document.documentElement.dataset.theme=t}}catch(e){}</script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<header class="barre">
+    <a class="logo" href="/"><span class="pokeball"></span>Pokédex</a>
+    <nav>
+        <a href="/pokemon">Recherche</a>
+        <a href="/comparer">Comparer</a>
+        <a href="/equipe">Équipe</a>
+        <a href="/classements">Classements</a>
+        <a href="/stats">Stats</a>
+        <a href="/hasard">Hasard</a>
+    </nav>
+    <form class="recherche-rapide" action="/pokemon" method="get" role="search">
+        <input type="search" name="q" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher" data-suggest>
+    </form>
+    <button id="theme" type="button" aria-label="Changer de thème">◐</button>
+</header>
+<main>
+{{end}}
+
+{{define "pied"}}
+</main>
+<footer>Données fournies par <a href="https://tyradex.app">Tyradex</a> · Projet Pokédex en Go</footer>
+</body>
+</html>
+{{end}}
+
+{{/* les pastilles de type (reçoit la liste des types) */}}
+{{define "badges"}}<span class="types">{{range .}}<span class="type type-{{slug .Name}}">{{.Name}}</span>{{end}}</span>{{end}}
+
+{{/* une carte de la liste (reçoit un models.Carte) */}}
+{{define "carte"}}
+<li class="carte">
+    <a href="/pokemon/{{.Pokemon.ID}}">
+        <span class="num">#{{printf "%03d" .Pokemon.ID}}</span>
+        <img loading="lazy" src="{{.Pokemon.Sprites.Regular}}" alt="{{.Pokemon.Name.Fr}}">
+        <strong>{{.Pokemon.Name.Fr}}</strong>
+        {{template "badges" .Pokemon.Types}}
+        <small>{{.Info}}</small>
+    </a>
+</li>
+{{end}}
+
+{{/* une barre de stat (reçoit un models.LigneStat) */}}
+{{define "stat"}}
+<div class="stat">
+    <span class="stat-nom">{{.Nom}}</span>
+    <span class="stat-val">{{.Valeur}}</span>
+    <div class="barre-stat"><span class="remplie niveau-{{niveau .Valeur}}" style="width: {{barre .Valeur}}%"></span></div>
+</div>
+{{end}}

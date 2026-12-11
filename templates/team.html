@@ -1,0 +1,68 @@
+{{template "entete" "Mon équipe"}}
+
+<h1>Mon équipe</h1>
+
+{{if .Message}}<p class="alerte">{{.Message}}</p>{{end}}
+
+<ul class="equipe">
+    {{range .Bilan.Membres}}
+    <li class="place">
+        <a href="/pokemon/{{.ID}}">
+            <img src="{{.Sprites.Regular}}" alt="{{.Name.Fr}}">
+            <strong>{{.Name.Fr}}</strong>
+        </a>
+        {{template "badges" .Types}}
+        <small>Total : {{.Total}}</small>
+        <form action="/equipe/retirer" method="post">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button type="submit" class="petit secondaire">Retirer</button>
+        </form>
+    </li>
+    {{end}}
+    {{range .Vides}}
+    <li class="place libre"><span>Place libre</span></li>
+    {{end}}
+</ul>
+
+{{if lt (len .Bilan.Membres) 6}}
+<form class="formulaire-comparer" action="/equipe/ajouter" method="post">
+    <input type="text" name="pokemon" list="noms" placeholder="Ajouter un Pokémon (nom ou numéro)" autocomplete="off" required>
+    <button type="submit">+ Ajouter</button>
+    <datalist id="noms">{{range .Noms}}<option value="{{.}}">{{end}}</datalist>
+</form>
+{{end}}
+
+{{if .Bilan.Membres}}
+<div class="colonnes">
+    <section class="bloc">
+        <h2>Stats moyennes</h2>
+        {{range .Bilan.Moyenne}}{{template "stat" .}}{{end}}
+    </section>
+
+    <section class="bloc">
+        <h2>Faiblesses de l'équipe</h2>
+        {{if .Bilan.Alertes}}
+        <p class="alerte">{{.Bilan.Alertes}} type{{if gt .Bilan.Alertes 1}}s{{end}} dangereux{{if gt .Bilan.Alertes 1}}s{{end}} : plusieurs Pokémon y sont faibles sans être couverts.</p>
+        {{else}}
+        <p class="bravo">Aucune faiblesse commune inquiétante.</p>
+        {{end}}
+        <table class="tableau">
+            <thead><tr><th>Type</th><th>Faibles</th><th>Résistants</th><th>Immunisés</th></tr></thead>
+            <tbody>
+            {{range .Bilan.Lignes}}
+            <tr {{if .Alerte}}class="ligne-alerte"{{end}}>
+                <td><span class="type type-{{slug .Type}}">{{.Type}}</span></td>
+                <td>{{.Faibles}}</td><td>{{.Resistants}}</td><td>{{.Immunises}}</td>
+            </tr>
+            {{end}}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<form action="/equipe/vider" method="post"><button type="submit" class="secondaire">Vider l'équipe</button></form>
+{{else}}
+<p class="discret">Ton équipe est vide. Ajoute des Pokémon depuis leur fiche ou avec le champ ci-dessus.</p>
+{{end}}
+
+{{template "pied"}}

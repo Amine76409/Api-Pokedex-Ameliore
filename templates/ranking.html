@@ -1,0 +1,26 @@
+{{template "entete" "Classements"}}
+
+<h1>Classements</h1>
+<p class="sous-titre">Le top 10 de chaque statistique. Clique sur un titre pour voir la liste complète.</p>
+
+<div class="grille-classements">
+    {{range .}}
+    <section class="bloc">
+        <h2><a href="/pokemon?tri={{.Cle}}&ordre=desc">{{.Titre}}</a></h2>
+        <ol class="top">
+            {{range .Lignes}}
+            <li>
+                <span class="rang">{{.Rang}}</span>
+                <a href="/pokemon/{{.Pokemon.ID}}">
+                    <img src="{{.Pokemon.Sprites.Regular}}" alt="" loading="lazy">
+                    {{.Pokemon.Name.Fr}}
+                </a>
+                <span class="valeur">{{.Valeur}}</span>
+            </li>
+            {{end}}
+        </ol>
+    </section>
+    {{end}}
+</div>
+
+{{template "pied"}}

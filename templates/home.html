@@ -1,0 +1,53 @@
+{{template "entete" "Accueil"}}
+
+<section class="hero">
+    <h1>Pokédex</h1>
+    <p>Cherche parmi tous les Pokémon : par nom, type, stats, évolutions…</p>
+    <form action="/pokemon" method="get" class="grande-recherche" role="search">
+        <input type="search" name="q" placeholder="Pikachu, 150, Dragon, Lévitation…" autocomplete="off" aria-label="Rechercher" data-suggest>
+        <button type="submit">Chercher</button>
+    </form>
+    <p class="raccourcis">
+        <a class="bouton secondaire" href="/pokemon?classe=Légendaire">Légendaires</a>
+        <a class="bouton secondaire" href="/pokemon?tri=total&ordre=desc">Les plus forts</a>
+        <a class="bouton secondaire" href="/pokemon?tri=vitesse&ordre=desc">Les plus rapides</a>
+        <a class="bouton secondaire" href="/pokemon?stade=Basique">Pokémon de base</a>
+    </p>
+</section>
+
+{{if .Erreur}}
+<p class="alerte">{{.Erreur}} Les fonctions de recherche reviendront dès que l'API répond.</p>
+{{end}}
+
+{{with .Jour}}
+<section class="jour">
+    <h2>Pokémon du jour</h2>
+    <a class="carte-jour" href="/pokemon/{{.ID}}">
+        <img src="{{.Sprites.Regular}}" alt="{{.Name.Fr}}">
+        <div>
+            <span class="num">#{{printf "%03d" .ID}}</span>
+            <strong>{{.Name.Fr}}</strong>
+            {{template "badges" .Types}}
+            <small>{{.Category}} · {{.Classe}}</small>
+        </div>
+    </a>
+</section>
+{{end}}
+
+{{if .Types}}
+<section>
+    <h2>Explorer par type</h2>
+    <p class="chips">
+        {{range .Types}}<a class="type type-{{slug .}}" href="/pokemon?type={{.}}">{{.}}</a>{{end}}
+    </p>
+</section>
+{{end}}
+
+<section class="liens-rapides">
+    <a class="tuile" href="/comparer"><strong>Comparer</strong><span>Deux Pokémon face à face</span></a>
+    <a class="tuile" href="/equipe"><strong>Mon équipe</strong><span>6 Pokémon et leurs faiblesses</span></a>
+    <a class="tuile" href="/classements"><strong>Classements</strong><span>Les top 10 de chaque stat</span></a>
+    <a class="tuile" href="/stats"><strong>Statistiques</strong><span>Combien de Pokémon par type ?</span></a>
+</section>
+
+{{template "pied"}}
